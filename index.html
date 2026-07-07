@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Our Money Plan</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f1720">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#0f1720;
+    --card:#182230;
+    --card2:#1e2a3a;
+    --border:#2a3646;
+    --text:#eef2f6;
+    --muted:#8b9bb0;
+    --green:#3ddc97;
+    --red:#ff6b6b;
+    --amber:#ffb84d;
+    --blue:#5b9dff;
+    --purple:#b98bff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding-bottom:60px;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px;}
+  header{padding:18px 4px 10px;}
+  header h1{font-size:20px;margin:0 0 2px;}
+  header p{margin:0;color:var(--muted);font-size:13px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .card h2{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--muted);
+    margin:0 0 12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:8px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .row:last-child{border-bottom:none;}
+  .row label{font-size:14px;flex:1;}
+  .row .sub{color:var(--muted);font-size:11px;display:block;margin-top:1px;}
+  input[type=number]{
+    width:100px;
+    background:var(--card2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:8px;
+    padding:8px 8px;
+    font-size:15px;
+    text-align:right;
+  }
+  input[type=text]{
+    background:var(--card2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:8px;
+    padding:8px 8px;
+    font-size:14px;
+    flex:1;
+  }
+  .total-line{
+    display:flex;
+    justify-content:space-between;
+    font-weight:600;
+    padding-top:10px;
+    margin-top:4px;
+    font-size:15px;
+  }
+  .segmented{
+    display:flex;
+    background:var(--card2);
+    border-radius:10px;
+    padding:3px;
+    gap:3px;
+    margin-bottom:10px;
+  }
+  .segmented button{
+    flex:1;
+    padding:8px 4px;
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    border-radius:8px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .segmented button.active{
+    background:var(--blue);
+    color:#fff;
+  }
+  .big-number{
+    font-size:34px;
+    font-weight:700;
+    letter-spacing:-0.02em;
+  }
+  .big-number.pos{color:var(--green);}
+  .big-number.neg{color:var(--red);}
+  .flow{
+    background:var(--card2);
+    border-radius:10px;
+    padding:12px 14px;
+    margin-bottom:8px;
+    font-size:14px;
+    line-height:1.5;
+  }
+  .flow b{color:var(--text);}
+  .flow .amt{color:var(--green);font-weight:700;}
+  .flow .amt.warn{color:var(--red);}
+  .flow .acct{color:var(--blue);}
+  .warning-box{
+    background:rgba(255,107,107,.12);
+    border:1px solid rgba(255,107,107,.4);
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:13px;
+    color:#ffb0b0;
+    margin-bottom:10px;
+  }
+  .note-box{
+    background:rgba(255,184,77,.1);
+    border:1px solid rgba(255,184,77,.35);
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:12.5px;
+    color:var(--amber);
+    margin-bottom:10px;
+  }
+  .progress-outer{
+    background:var(--card2);
+    border-radius:20px;
+    height:16px;
+    overflow:hidden;
+    margin:8px 0 4px;
+    position:relative;
+  }
+  .progress-inner{
+    height:100%;
+    background:linear-gradient(90deg,var(--blue),var(--green));
+    border-radius:20px;
+    transition:width .3s;
+  }
+  .progress-outer.small{height:10px;}
+  .progress-labels{
+    display:flex;
+    justify-content:space-between;
+    font-size:11px;
+    color:var(--muted);
+  }
+  button.action{
+    background:var(--card2);
+    border:1px solid var(--border);
+    color:var(--muted);
+    border-radius:8px;
+    padding:6px 10px;
+    font-size:11px;
+    cursor:pointer;
+  }
+  .add-row{display:flex;gap:8px;margin-top:8px;}
+  .add-row input[type=number]{width:80px;}
+  .small-btn{
+    background:var(--card2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .del{
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-size:16px;
+    cursor:pointer;
+    padding:0 4px;
+  }
+  .slider-row{margin-top:6px;}
+  input[type=range]{width:100%;accent-color:var(--blue);}
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:11px;
+    padding:20px 10px;
+  }
+  .two-col{display:flex;gap:10px;}
+  .two-col > div{flex:1;}
+  .mini-label{font-size:12px;color:var(--muted);margin-bottom:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Our Money Plan</h1>
+    <p>Updated each month, tells you what to move where</p>
+  </header>
+
+  <div class="note-box">
+    First time opening this: all figures start at £0. Fill in your real numbers below &mdash; they're saved only on this device (never sent anywhere), so do the same on the other phone too.
+  </div>
+
+  <!-- INCOME -->
+  <div class="card">
+    <h2>Income this month</h2>
+
+    <div class="row">
+      <label>Partner 1 &mdash; net income
+        <span class="sub">Variable? Enter what actually landed this month.</span>
+      </label>
+      <input type="number" id="jackIncome" value="0" step="1">
+    </div>
+
+    <div class="row">
+      <label>Partner 2 &mdash; net income
+        <span class="sub">Fixed or variable</span>
+      </label>
+      <input type="number" id="sianIncome" value="0" step="1">
+    </div>
+
+    <div class="total-line"><span>Total household income</span><span id="totalIncomeDisplay">£0</span></div>
+  </div>
+
+  <!-- FIXED BILLS -->
+  <div class="card">
+    <h2>Fixed monthly bills <button class="action" onclick="resetBills()">reset</button></h2>
+    <div id="billsList"></div>
+    <div class="add-row">
+      <input type="text" id="newBillName" placeholder="Add a bill...">
+      <input type="number" id="newBillAmount" placeholder="£">
+      <button class="small-btn" onclick="addBill()">+</button>
+    </div>
+    <div class="total-line"><span>Total fixed bills</span><span id="billsTotalDisplay">£0</span></div>
+  </div>
+
+  <!-- VARIABLE / CREDIT CARD SETTLEMENT -->
+  <div class="card">
+    <h2>Expected card spend</h2>
+    <div class="note-box">
+      If you pay a credit card off as you go (not a lump sum at payday), this isn't a transfer you need to make &mdash; it's just a realistic estimate of what's going out, so the totals below reflect what you actually spend.
+    </div>
+    <div class="row">
+      <label>Groceries</label>
+      <input type="number" id="groceries" value="0" step="1">
+    </div>
+    <div class="row">
+      <label>Fuel</label>
+      <input type="number" id="fuel" value="0" step="1">
+    </div>
+    <div class="row">
+      <label>Other card spend <span class="sub">Shopping, eating out, everything else</span></label>
+      <input type="number" id="otherAmex" value="0" step="1">
+    </div>
+    <div class="row">
+      <label>Second card <span class="sub">If you have one</span></label>
+      <input type="number" id="jackAmex" value="0" step="1">
+    </div>
+    <div class="total-line"><span>Total expected card spend</span><span id="amexTotalDisplay">£0</span></div>
+  </div>
+
+  <!-- POCKET MONEY -->
+  <div class="card">
+    <h2>Personal pocket money</h2>
+    <div class="row">
+      <label>Partner 1</label>
+      <input type="number" id="jackPocket" value="0" step="10">
+    </div>
+    <div class="row">
+      <label>Partner 2</label>
+      <input type="number" id="sianPocket" value="0" step="10">
+    </div>
+    <div class="row">
+      <label>Partner 1's personal-only bills <span class="sub">Anything not shared, e.g. vehicle costs, gym</span></label>
+      <input type="number" id="jackPersonalBills" value="0" step="1">
+    </div>
+  </div>
+
+  <!-- SHORT-TERM BUFFERS -->
+  <div class="card">
+    <h2>Short-term buffers <span class="sub" style="text-transform:none;letter-spacing:normal;">(quick-access savings)</span></h2>
+    <div class="note-box">
+      First line of defence for overspend or a surprise bill, before touching longer-term savings. If there's a shortfall this month, it comes out of here first. If there's a surplus, topping these back up happens before anything goes to savings.
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="mini-label">Partner 1's buffer balance</div>
+        <input type="number" id="jackBuffer" value="0" step="10" style="width:100%;">
+      </div>
+      <div>
+        <div class="mini-label">Partner 2's buffer balance</div>
+        <input type="number" id="sianBuffer" value="0" step="10" style="width:100%;">
+      </div>
+    </div>
+    <div class="row" style="border:none;padding-top:10px;">
+      <label>Buffer target (each)</label>
+      <input type="number" id="bufferTarget" value="1000" step="50">
+    </div>
+  </div>
+
+  <!-- JOINT CONTRIBUTION SPLIT METHOD -->
+  <div class="card">
+    <h2>How to split the joint pot</h2>
+    <div class="segmented">
+      <button id="splitProp" onclick="setSplitMethod('prop')" class="active">By income share</button>
+      <button id="split5050" onclick="setSplitMethod('5050')">50 / 50</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card" style="text-align:center;">
+    <h2 style="justify-content:center;">Left over this month</h2>
+    <div class="big-number" id="remainderDisplay">£0</div>
+    <div id="remainderWarning"></div>
+  </div>
+
+  <!-- ACTION PLAN -->
+  <div class="card">
+    <h2>Action plan &mdash; move this now</h2>
+    <div id="actionPlan"></div>
+  </div>
+
+  <!-- SAVINGS SPLIT -->
+  <div class="card">
+    <h2>Savings split</h2>
+    <div class="slider-row">
+      <div class="row" style="border:none;padding:0 0 6px;">
+        <label>Emergency fund</label>
+        <span id="splitPctLabel" style="font-weight:600;">70%</span>
+      </div>
+      <input type="range" id="splitSlider" min="0" max="100" value="70" oninput="calc()">
+    </div>
+    <div class="row" style="border:none;padding-top:6px;">
+      <label>Emergency fund current balance</label>
+      <input type="number" id="efCurrent" value="0" step="50">
+    </div>
+    <div class="two-col" style="margin-top:8px;">
+      <div>
+        <div class="mini-label">Safety target</div>
+        <input type="number" id="efTarget1" value="10000" step="500" style="width:100%;">
+      </div>
+      <div>
+        <div class="mini-label">Stretch goal</div>
+        <input type="number" id="efTarget2" value="20000" step="500" style="width:100%;">
+      </div>
+    </div>
+    <div class="progress-outer" style="margin-top:10px;">
+      <div class="progress-inner" id="efBar" style="width:0%;"></div>
+    </div>
+    <div class="progress-labels"><span>£0</span><span id="efT1Label">10k safety</span><span id="efT2Label">20k goal</span></div>
+    <div id="efNote" style="font-size:12px;color:var(--muted);margin-top:8px;"></div>
+  </div>
+
+  <footer>
+    Your numbers are stored only on this device. Nothing is sent to a server.
+  </footer>
+</div>
+
+<script>
+const DEFAULT_BILLS = [
+  {name:"Mortgage / rent", amount:0},
+  {name:"Loan", amount:0},
+  {name:"Council Tax", amount:0},
+  {name:"Energy (gas/electric)", amount:0},
+  {name:"Car/Home insurance", amount:0},
+  {name:"Broadband", amount:0},
+  {name:"Life insurance", amount:0},
+  {name:"Pet insurance", amount:0},
+  {name:"Water", amount:0},
+  {name:"Health cash plan", amount:0},
+  {name:"Mobile (Partner 1)", amount:0},
+  {name:"Mobile (Partner 2)", amount:0},
+  {name:"TV Licence", amount:0},
+  {name:"Subscriptions", amount:0},
+];
+
+function load(key, fallback){
+  const v = localStorage.getItem(key);
+  return v !== null ? JSON.parse(v) : fallback;
+}
+function save(key, val){
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+let bills = load('bills', DEFAULT_BILLS);
+
+function renderBills(){
+  const list = document.getElementById('billsList');
+  list.innerHTML = '';
+  bills.forEach((b, i) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `
+      <label>${b.name}</label>
+      <input type="number" value="${b.amount}" step="0.01" onchange="updateBill(${i}, this.value)">
+      <button class="del" onclick="removeBill(${i})">&times;</button>
+    `;
+    list.appendChild(row);
+  });
+}
+function updateBill(i, val){ bills[i].amount = parseFloat(val)||0; save('bills',bills); calc(); }
+function removeBill(i){ bills.splice(i,1); save('bills',bills); renderBills(); calc(); }
+function addBill(){
+  const name = document.getElementById('newBillName').value.trim();
+  const amount = parseFloat(document.getElementById('newBillAmount').value)||0;
+  if(!name) return;
+  bills.push({name, amount});
+  save('bills',bills);
+  document.getElementById('newBillName').value='';
+  document.getElementById('newBillAmount').value='';
+  renderBills(); calc();
+}
+function resetBills(){ bills = JSON.parse(JSON.stringify(DEFAULT_BILLS)); save('bills',bills); renderBills(); calc(); }
+
+let splitMethod = load('splitMethod','prop');
+function setSplitMethod(m){
+  splitMethod = m;
+  save('splitMethod', m);
+  document.getElementById('splitProp').classList.toggle('active', m==='prop');
+  document.getElementById('split5050').classList.toggle('active', m==='5050');
+  calc();
+}
+
+const fields = ['jackIncome','sianIncome','groceries','fuel','otherAmex','jackAmex','jackPocket','sianPocket','jackPersonalBills','jackBuffer','sianBuffer','bufferTarget','efCurrent','efTarget1','efTarget2'];
+function restoreFields(){
+  fields.forEach(f=>{
+    const v = load('field_'+f, null);
+    if(v!==null) document.getElementById(f).value = v;
+  });
+  const sp = load('splitSlider', 70);
+  document.getElementById('splitSlider').value = sp;
+}
+function persistFields(){
+  fields.forEach(f=>{
+    save('field_'+f, document.getElementById(f).value);
+  });
+  save('splitSlider', document.getElementById('splitSlider').value);
+}
+
+function fmt(n){
+  const sign = n<0 ? '-' : '';
+  return sign + '£' + Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:0,maximumFractionDigits:0});
+}
+
+function calc(){
+  persistFields();
+  const jackIncome = parseFloat(document.getElementById('jackIncome').value)||0;
+  const sianIncome = parseFloat(document.getElementById('sianIncome').value)||0;
+  const totalIncome = jackIncome + sianIncome;
+  document.getElementById('totalIncomeDisplay').textContent = fmt(totalIncome);
+
+  const billsTotal = bills.reduce((s,b)=>s+b.amount,0);
+  document.getElementById('billsTotalDisplay').textContent = fmt(billsTotal);
+
+  const groceries = parseFloat(document.getElementById('groceries').value)||0;
+  const fuel = parseFloat(document.getElementById('fuel').value)||0;
+  const otherAmex = parseFloat(document.getElementById('otherAmex').value)||0;
+  const jackAmex = parseFloat(document.getElementById('jackAmex').value)||0;
+  const amexTotal = groceries + fuel + otherAmex + jackAmex;
+  document.getElementById('amexTotalDisplay').textContent = fmt(amexTotal);
+
+  const jackPocket = parseFloat(document.getElementById('jackPocket').value)||0;
+  const sianPocket = parseFloat(document.getElementById('sianPocket').value)||0;
+  const jackPersonalBills = parseFloat(document.getElementById('jackPersonalBills').value)||0;
+
+  const jointNeeded = billsTotal + amexTotal;
+  let jackShare, sianShare;
+  if(splitMethod === 'prop' && totalIncome>0){
+    jackShare = jointNeeded * (jackIncome/totalIncome);
+    sianShare = jointNeeded * (sianIncome/totalIncome);
+  } else {
+    jackShare = jointNeeded/2;
+    sianShare = jointNeeded/2;
+  }
+
+  const totalOutgoings = jointNeeded + jackPocket + sianPocket + jackPersonalBills;
+  const remainder = totalIncome - totalOutgoings;
+
+  const remDisplay = document.getElementById('remainderDisplay');
+  remDisplay.textContent = fmt(remainder);
+  remDisplay.className = 'big-number ' + (remainder>=0 ? 'pos':'neg');
+
+  const jackBuffer = parseFloat(document.getElementById('jackBuffer').value)||0;
+  const sianBuffer = parseFloat(document.getElementById('sianBuffer').value)||0;
+  const BUFFER_TARGET = parseFloat(document.getElementById('bufferTarget').value)||0;
+
+  const warnBox = document.getElementById('remainderWarning');
+  const plan = document.getElementById('actionPlan');
+  let html = '';
+  html += `<div class="flow"><b>Partner 1</b> &rarr; pay personal bills ${fmt(jackPersonalBills)}, keep <span class="amt">${fmt(jackPocket)}</span> pocket money, send <span class="amt">${fmt(jackShare)}</span> to the <span class="acct">joint account</span>.</div>`;
+  html += `<div class="flow"><b>Partner 2</b> &rarr; keep <span class="amt">${fmt(sianPocket)}</span> pocket money, send <span class="amt">${fmt(sianShare)}</span> to the <span class="acct">joint account</span>.</div>`;
+  html += `<div class="flow"><b>Joint account</b> covers all fixed bills (${fmt(billsTotal)}). Card spend (~${fmt(amexTotal)} expected) flows out as you spend, not a separate transfer.</div>`;
+
+  let efTopUp = 0, ssIsaAmt = 0, leftoverAfterBuffers = 0;
+
+  if(remainder < 0){
+    const shortfall = Math.abs(remainder);
+    const combinedBuffer = jackBuffer + sianBuffer;
+    const fromBuffers = Math.min(shortfall, combinedBuffer);
+    const fromJack = combinedBuffer>0 ? fromBuffers * (jackBuffer/combinedBuffer) : fromBuffers/2;
+    const fromSian = fromBuffers - fromJack;
+    const spillover = shortfall - fromBuffers;
+
+    warnBox.innerHTML = `<div class="warning-box">Shortfall of ${fmt(shortfall)} this month.</div>`;
+    html += `<div class="flow">Cover the shortfall: pull <span class="amt warn">${fmt(fromJack)}</span> from Partner 1's buffer and <span class="amt warn">${fmt(fromSian)}</span> from Partner 2's buffer.</div>`;
+    if(spillover > 0){
+      html += `<div class="flow">Buffers don't cover it all &mdash; the remaining <span class="amt warn">${fmt(spillover)}</span> has to come from longer-term savings. Worth a conversation before it happens, not after.</div>`;
+    }
+  } else {
+    warnBox.innerHTML = '';
+    const jackTopUp = Math.max(0, BUFFER_TARGET - jackBuffer);
+    const sianTopUp = Math.max(0, BUFFER_TARGET - sianBuffer);
+    const totalTopUp = Math.min(remainder, jackTopUp + sianTopUp);
+    const actualJackTopUp = (jackTopUp+sianTopUp)>0 ? totalTopUp * (jackTopUp/(jackTopUp+sianTopUp)) : 0;
+    const actualSianTopUp = totalTopUp - actualJackTopUp;
+    leftoverAfterBuffers = remainder - totalTopUp;
+
+    if(totalTopUp > 0){
+      html += `<div class="flow">Top up buffers first: <span class="amt">${fmt(actualJackTopUp)}</span> to Partner 1's, <span class="amt">${fmt(actualSianTopUp)}</span> to Partner 2's (back toward target).</div>`;
+    }
+
+    const splitPct = parseInt(document.getElementById('splitSlider').value);
+    document.getElementById('splitPctLabel').textContent = splitPct + '%';
+    efTopUp = leftoverAfterBuffers * splitPct/100;
+    ssIsaAmt = leftoverAfterBuffers * (100-splitPct)/100;
+
+    if(leftoverAfterBuffers > 0){
+      html += `<div class="flow"><b>Savings</b> &rarr; move <span class="amt">${fmt(efTopUp)}</span> to the <span class="acct">emergency fund</span>, move <span class="amt">${fmt(ssIsaAmt)}</span> to <span class="acct">long-term investing</span>.</div>`;
+    }
+  }
+  plan.innerHTML = html;
+
+  const efCurrent = parseFloat(document.getElementById('efCurrent').value)||0;
+  const efTarget1 = parseFloat(document.getElementById('efTarget1').value)||10000;
+  const efTarget2 = parseFloat(document.getElementById('efTarget2').value)||20000;
+  document.getElementById('efT1Label').textContent = fmt(efTarget1)+' safety';
+  document.getElementById('efT2Label').textContent = fmt(efTarget2)+' goal';
+
+  let efChange = 0;
+  if(remainder < 0){
+    const combinedBuffer = jackBuffer + sianBuffer;
+    const shortfall = Math.abs(remainder);
+    const spillover = Math.max(0, shortfall - combinedBuffer);
+    efChange = -spillover;
+  } else {
+    efChange = efTopUp;
+  }
+  const efAfter = efCurrent + efChange;
+  const pct = Math.min(100, Math.max(0, efTarget2>0 ? (efAfter/efTarget2)*100 : 0));
+  document.getElementById('efBar').style.width = pct+'%';
+  let note = '';
+  if(efAfter < efTarget1){
+    note = `${fmt(efAfter)} of ${fmt(efTarget1)} safety net (${fmt(efTarget1-efAfter)} to go).`;
+  } else if(efAfter < efTarget2){
+    note = `Safety net reached. ${fmt(efAfter)} of ${fmt(efTarget2)} stretch goal &mdash; consider shifting the split more toward long-term investing now.`;
+  } else {
+    note = `Stretch goal hit. Everything extra could go toward long-term investing.`;
+  }
+  document.getElementById('efNote').textContent = note;
+}
+
+document.querySelectorAll('input').forEach(el=>{
+  el.addEventListener('input', calc);
+  el.addEventListener('change', calc);
+});
+
+restoreFields();
+renderBills();
+setSplitMethod(splitMethod);
+calc();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
